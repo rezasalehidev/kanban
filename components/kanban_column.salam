@@ -1,0 +1,55 @@
+pub component KanbanColumn(col_status: str = "todo", col_title: str = "To Do"):
+    card:
+        grow = 1
+        shrink = 1
+        basis = 270
+        min width = 260
+        gap = 14
+        padding = 16, 0
+        card header:
+            padding = 0, 16
+            card title:
+                content = col_title
+            end
+            card action:
+                badge:
+                    variant = "outline"
+                    content = "" + CountByStatus(col_status)
+                end
+            end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 10
+                if CountByStatus(col_status) == 0:
+                    empty:
+                        padding = 20, 12
+                        empty header:
+                            empty title:
+                                font size = 14
+                                content = "No matching tasks"
+                            end
+                            empty description:
+                                content = "Add a task or adjust filters."
+                            end
+                        end
+                    end
+                else:
+                    each _, t in tasks:
+                        if t.status == col_status and MatchesFilters(t):
+                            TaskCard:
+                                key = t.id
+                                task_id = t.id
+                                task_title = t.title
+                                task_tag = t.tag
+                                task_priority = t.priority
+                                task_status = t.status
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end

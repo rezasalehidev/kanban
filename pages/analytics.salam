@@ -1,0 +1,27 @@
+pub component Analytics:
+    title = "Board Analytics"
+    box:
+        gap = 20
+        box:
+            layout = "row"
+            align = "center"
+            justify = "between"
+            wrap = true
+            gap = 12
+            heading:
+                size = 1
+                font size = 24
+                content = "Sprint Analytics"
+            end
+            span:
+                font size = 13
+                content = BoardStatusLine()
+            end
+        end
+        AnalyticsCards: end
+        link:
+            to = "/"
+            content = "<- Back to Sprint Board"
+        end
+    end
+end

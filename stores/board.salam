@@ -1,0 +1,217 @@
+import mem
+import str
+
+pub mut tasks := Vector {} as Vector<Task>
+pub mut next_id := 5
+pub mut draft_title := ""
+pub mut draft_tag := "Frontend"
+pub mut draft_priority := "medium"
+pub mut search_query := ""
+pub mut filter_priority := "all"
+pub mut active_tab := "all"
+pub mut form_error := ""
+pub mut seeded := false
+
+pub struct Task:
+    pub id: int = 0
+    pub title: str = ""
+    pub tag: str = "General"
+    pub priority: str = "medium"
+    pub status: str = "todo"
+end
+
+pub func SeedBoard():
+    if seeded or tasks.Len() > 0:
+        seeded = true
+        ret
+    end
+    seeded = true
+    tasks.Push(Task {
+        id = 1
+        title = "Design responsive mobile nav"
+        tag = "UI/UX"
+        priority = "high"
+        status = "doing"
+    })
+    tasks.Push(Task {
+        id = 2
+        title = "Implement schema validator"
+        tag = "Core"
+        priority = "high"
+        status = "todo"
+    })
+    tasks.Push(Task {
+        id = 3
+        title = "Add dark mode tokens"
+        tag = "Design"
+        priority = "medium"
+        status = "done"
+    })
+    tasks.Push(Task {
+        id = 4
+        title = "Write unit test suite"
+        tag = "QA"
+        priority = "low"
+        status = "todo"
+    })
+    next_id = 5
+end
+
+pub func ResetBoard():
+    tasks.Clear()
+    seeded = false
+    next_id = 1
+    draft_title = ""
+    draft_tag = "Frontend"
+    draft_priority = "medium"
+    search_query = ""
+    filter_priority = "all"
+    active_tab = "all"
+    form_error = ""
+end
+
+pub func SetDraftTitle(v: str):
+    draft_title = v
+    if str.Len(str.Trim(v)) > 0:
+        form_error = ""
+    end
+end
+
+pub func SetDraftTag(v: str):
+    draft_tag = v
+end
+
+pub func SetDraftPriority(p: str):
+    draft_priority = p
+end
+
+pub func SetSearchQuery(q: str):
+    search_query = q
+end
+
+pub func SetFilterPriority(p: str):
+    filter_priority = p
+end
+
+pub func SetActiveTab(tab: str):
+    active_tab = tab
+end
+
+pub func AddTask(raw_title: str, raw_tag: str, priority: str): bool:
+    clean_title := str.Trim(raw_title)
+    if str.Len(clean_title) < 2:
+        mem.Free(clean_title as void*)
+        form_error = "Task title must be at least 2 characters."
+        ret false
+    end
+    mut clean_tag := str.Trim(raw_tag)
+    if str.Len(clean_tag) == 0:
+        mem.Free(clean_tag as void*)
+        clean_tag = "General"
+    end
+    mut clean_prio := priority
+    if clean_prio != "high" and clean_prio != "medium" and clean_prio != "low":
+        clean_prio = "medium"
+    end
+    tasks.Push(Task {
+        id = next_id
+        title = clean_title
+        tag = clean_tag
+        priority = clean_prio
+        status = "todo"
+    })
+    next_id++
+    draft_title = ""
+    form_error = ""
+    ret true
+end
+
+pub func AddDraftTask():
+    AddTask(draft_title, draft_tag, draft_priority)
+end
+
+pub func MoveTask(id: int, target_status: str): bool:
+    if target_status != "todo" and target_status != "doing" and target_status != "done":
+        ret false
+    end
+    mut i := 0
+    until i < tasks.Len():
+        if tasks[i].id == id:
+            mut item := tasks[i]
+            item.status = target_status
+            tasks.Set(i, item)
+            ret true
+        end
+        i++
+    end
+    ret false
+end
+
+pub func DeleteTask(id: int): bool:
+    mut i := 0
+    until i < tasks.Len():
+        if tasks[i].id == id:
+            tasks.RemoveAt(i)
+            ret true
+        end
+        i++
+    end
+    ret false
+end
+
+pub func MatchesFilters(t: Task): bool:
+    if filter_priority != "all" and t.priority != filter_priority:
+        ret false
+    end
+    q := str.Lower(str.Trim(search_query))
+    if str.Len(q) == 0:
+        ret true
+    end
+    hay_title := str.Lower(t.title)
+    hay_tag := str.Lower(t.tag)
+    ret str.Contains(hay_title, q) or str.Contains(hay_tag, q)
+end
+
+pub func CountByStatus(status: str): int:
+    mut c := 0
+    each _, t in tasks:
+        if t.status == status and MatchesFilters(t):
+            c++
+        end
+    end
+    ret c
+end
+
+pub func TotalCountByStatus(status: str): int:
+    mut c := 0
+    each _, t in tasks:
+        if t.status == status:
+            c++
+        end
+    end
+    ret c
+end
+
+pub func TotalCountByPriority(priority: str): int:
+    mut c := 0
+    each _, t in tasks:
+        if t.priority == priority:
+            c++
+        end
+    end
+    ret c
+end
+
+pub func BoardStatusLine(): str:
+    SeedBoard()
+    ret "Progress: " + CompletionPercent() + "% (" + TotalCountByStatus("done") + "/" + tasks.Len() + ")"
+end
+
+pub func CompletionPercent(): int:
+    total := tasks.Len()
+    if total == 0:
+        ret 0
+    end
+    done := TotalCountByStatus("done")
+    ret done * 100 / total
+end

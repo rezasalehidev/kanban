@@ -1,0 +1,84 @@
+pub component TaskComposer:
+    card:
+        gap = 12
+        padding = 16, 0
+        card header:
+            padding = 0, 16
+            card title: content = "Create Task" end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 10
+                box:
+                    layout = "row"
+                    wrap = true
+                    gap = 10
+                    box:
+                        grow = 2
+                        basis = 220
+                        input:
+                            placeholder = "Task title (e.g. Build offline cache)..."
+                            value = draft_title
+                            input = (v: str): SetDraftTitle(v) end
+                        end
+                    end
+                    box:
+                        grow = 1
+                        basis = 140
+                        input:
+                            placeholder = "Tag (e.g. Mobile)"
+                            value = draft_tag
+                            input = (v: str): SetDraftTag(v) end
+                        end
+                    end
+                end
+                box:
+                    layout = "row"
+                    align = "center"
+                    justify = "between"
+                    wrap = true
+                    gap = 10
+                    box:
+                        layout = "row"
+                        align = "center"
+                        gap = 6
+                        span:
+                            font size = 13
+                            content = "Priority:"
+                        end
+                        button:
+                            size = "sm"
+                            variant = draft_priority == "low" ? "default" : "outline"
+                            click = (): SetDraftPriority("low") end
+                            content = "Low"
+                        end
+                        button:
+                            size = "sm"
+                            variant = draft_priority == "medium" ? "default" : "outline"
+                            click = (): SetDraftPriority("medium") end
+                            content = "Medium"
+                        end
+                        button:
+                            size = "sm"
+                            variant = draft_priority == "high" ? "destructive" : "outline"
+                            click = (): SetDraftPriority("high") end
+                            content = "High"
+                        end
+                    end
+                    button:
+                        click = (): AddDraftTask() end
+                        content = "+ Add Task"
+                    end
+                end
+                if form_error != "":
+                    alert:
+                        variant = "destructive"
+                        alert title: content = "Validation Error" end
+                        alert description: content = form_error end
+                    end
+                end
+            end
+        end
+    end
+end

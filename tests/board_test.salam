@@ -1,0 +1,58 @@
+import testing
+include "../stores/board.salam"
+
+func test_seed_and_add_task():
+    board.ResetBoard()
+    board.SeedBoard()
+    testing.AssertEqInt(board.tasks.Len(), 4)
+
+    ok := board.AddTask("Implement swipe actions", "Mobile", "high")
+    testing.AssertTrue(ok)
+    testing.AssertEqInt(board.tasks.Len(), 5)
+    testing.AssertEqStr(board.tasks[4].title, "Implement swipe actions")
+    testing.AssertEqStr(board.tasks[4].tag, "Mobile")
+    testing.AssertEqStr(board.tasks[4].priority, "high")
+    testing.AssertEqStr(board.tasks[4].status, "todo")
+end
+
+func test_rejects_short_title():
+    board.ResetBoard()
+    ok := board.AddTask(" ", "UI", "low")
+    testing.AssertFalse(ok)
+    testing.AssertEqInt(board.tasks.Len(), 0)
+    testing.AssertContains(board.form_error, "at least 2")
+end
+
+func test_move_and_completion_percent():
+    board.ResetBoard()
+    board.AddTask("Task A", "UI", "medium")
+    board.AddTask("Task B", "API", "high")
+    testing.AssertEqInt(board.CompletionPercent(), 0)
+
+    moved := board.MoveTask(1, "done")
+    testing.AssertTrue(moved)
+    testing.AssertEqInt(board.CompletionPercent(), 50)
+    testing.AssertEqInt(board.TotalCountByStatus("done"), 1)
+    testing.AssertEqInt(board.TotalCountByStatus("todo"), 1)
+
+    bad := board.MoveTask(1, "invalid_col")
+    testing.AssertFalse(bad)
+end
+
+func test_filters_and_delete():
+    board.ResetBoard()
+    board.AddTask("Fix iOS keyboard", "Mobile", "high")
+    board.AddTask("Write docs", "Docs", "low")
+
+    board.SetFilterPriority("high")
+    testing.AssertEqInt(board.CountByStatus("todo"), 1)
+
+    board.SetFilterPriority("all")
+    board.SetSearchQuery("keyboard")
+    testing.AssertEqInt(board.CountByStatus("todo"), 1)
+
+    deleted := board.DeleteTask(1)
+    testing.AssertTrue(deleted)
+    testing.AssertEqInt(board.tasks.Len(), 1)
+    testing.AssertFalse(board.DeleteTask(999))
+end

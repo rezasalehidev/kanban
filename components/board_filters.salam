@@ -1,0 +1,79 @@
+pub component BoardFilters:
+    box:
+        gap = 12
+        box:
+            layout = "row"
+            align = "center"
+            justify = "between"
+            wrap = true
+            gap = 10
+            box:
+                grow = 1
+                basis = 220
+                input:
+                    placeholder = "Search by title or tag..."
+                    value = search_query
+                    input = (v: str): SetSearchQuery(v) end
+                end
+            end
+            box:
+                layout = "row"
+                wrap = true
+                gap = 6
+                button:
+                    size = "sm"
+                    variant = filter_priority == "all" ? "default" : "outline"
+                    click = (): SetFilterPriority("all") end
+                    content = "All"
+                end
+                button:
+                    size = "sm"
+                    variant = filter_priority == "high" ? "destructive" : "outline"
+                    click = (): SetFilterPriority("high") end
+                    content = "High"
+                end
+                button:
+                    size = "sm"
+                    variant = filter_priority == "medium" ? "default" : "outline"
+                    click = (): SetFilterPriority("medium") end
+                    content = "Medium"
+                end
+                button:
+                    size = "sm"
+                    variant = filter_priority == "low" ? "secondary" : "outline"
+                    click = (): SetFilterPriority("low") end
+                    content = "Low"
+                end
+            end
+        end
+        box:
+            layout = "row"
+            wrap = true
+            gap = 6
+            button:
+                size = "sm"
+                variant = active_tab == "all" ? "default" : "ghost"
+                click = (): SetActiveTab("all") end
+                content = "All Columns"
+            end
+            button:
+                size = "sm"
+                variant = active_tab == "todo" ? "default" : "ghost"
+                click = (): SetActiveTab("todo") end
+                content = "To Do (" + CountByStatus("todo") + ")"
+            end
+            button:
+                size = "sm"
+                variant = active_tab == "doing" ? "default" : "ghost"
+                click = (): SetActiveTab("doing") end
+                content = "In Progress (" + CountByStatus("doing") + ")"
+            end
+            button:
+                size = "sm"
+                variant = active_tab == "done" ? "default" : "ghost"
+                click = (): SetActiveTab("done") end
+                content = "Done (" + CountByStatus("done") + ")"
+            end
+        end
+    end
+end

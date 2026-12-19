@@ -1,0 +1,66 @@
+pub component AnalyticsCards:
+    box:
+        gap = 20
+        box:
+            layout = "row"
+            wrap = true
+            gap = 16
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "Total Tasks" end
+                    card title:
+                        font size = 28
+                        content = "" + tasks.Len()
+                    end
+                end
+            end
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "In Progress" end
+                    card title:
+                        font size = 28
+                        content = "" + TotalCountByStatus("doing")
+                    end
+                end
+            end
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "Completed" end
+                    card title:
+                        font size = 28
+                        content = CompletionPercent() + "%"
+                    end
+                end
+            end
+        end
+        card:
+            padding = 16, 0
+            gap = 12
+            card header:
+                padding = 0, 16
+                card title: content = "Priority Distribution" end
+            end
+            card content:
+                padding = 0, 16
+                box:
+                    gap = 10
+                    paragraph: content = "High Priority: " + TotalCountByPriority("high") end
+                    paragraph: content = "Medium Priority: " + TotalCountByPriority("medium") end
+                    paragraph: content = "Low Priority: " + TotalCountByPriority("low") end
+                end
+            end
+        end
+    end
+end

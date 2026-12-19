@@ -1,0 +1,86 @@
+pub component TaskCard(
+    task_id: int = 0,
+    task_title: str = "",
+    task_tag: str = "",
+    task_priority: str = "medium",
+    task_status: str = "todo"
+):
+    card:
+        gap = 12
+        padding = 14, 0
+        card header:
+            padding = 0, 14
+            card title:
+                font size = 15
+                content = task_title
+            end
+            card action:
+                if task_priority == "high":
+                    badge:
+                        variant = "destructive"
+                        content = "High"
+                    end
+                end
+                if task_priority == "medium":
+                    badge:
+                        variant = "default"
+                        content = "Medium"
+                    end
+                end
+                if task_priority == "low":
+                    badge:
+                        variant = "secondary"
+                        content = "Low"
+                    end
+                end
+            end
+            card description:
+                content = "#" + task_tag
+            end
+        end
+        card footer:
+            padding = 0, 14
+            justify = "between"
+            wrap = true
+            gap = 8
+            box:
+                layout = "row"
+                gap = 6
+                if task_status == "doing":
+                    button:
+                        variant = "outline"
+                        size = "xs"
+                        click = (): MoveTask(task_id, "todo") end
+                        content = "<- To Do"
+                    end
+                    button:
+                        size = "xs"
+                        click = (): MoveTask(task_id, "done") end
+                        content = "Done ->"
+                    end
+                end
+                if task_status == "done":
+                    button:
+                        variant = "outline"
+                        size = "xs"
+                        click = (): MoveTask(task_id, "doing") end
+                        content = "<- Reopen"
+                    end
+                end
+                if task_status == "todo":
+                    button:
+                        size = "xs"
+                        click = (): MoveTask(task_id, "doing") end
+                        content = "Start ->"
+                    end
+                end
+            end
+            button:
+                variant = "ghost"
+                size = "xs"
+                click = (): DeleteTask(task_id) end
+                content = "Delete"
+            end
+        end
+    end
+end

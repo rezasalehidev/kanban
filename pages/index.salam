@@ -1,0 +1,64 @@
+pub component Home:
+    title = "Salam Kanban Board"
+    box:
+        gap = 20
+        box:
+            layout = "row"
+            align = "center"
+            justify = "between"
+            wrap = true
+            gap = 12
+            box:
+                gap = 4
+                heading:
+                    size = 1
+                    font size = 24
+                    content = "Sprint Board"
+                end
+                paragraph:
+                    content = "Mobile-first Kanban built with Salam Layout DSL & reactive stores."
+                end
+            end
+            box:
+                min width = 200
+                gap = 6
+                paragraph:
+                    font size = 13
+                    content = BoardStatusLine()
+                end
+                progress:
+                    value = CompletionPercent()
+                    max = 100
+                end
+            end
+        end
+
+        TaskComposer: end
+        BoardFilters: end
+
+        box:
+            layout = "row"
+            wrap = true
+            align = "start"
+            gap = 16
+            if active_tab == "all" or active_tab == "todo":
+                KanbanColumn:
+                    col_status = "todo"
+                    col_title = "To Do"
+                end
+            end
+            if active_tab == "all" or active_tab == "doing":
+                KanbanColumn:
+                    col_status = "doing"
+                    col_title = "In Progress"
+                end
+            end
+            if active_tab == "all" or active_tab == "done":
+                KanbanColumn:
+                    col_status = "done"
+                    col_title = "Done"
+                end
+            end
+        end
+    end
+end
